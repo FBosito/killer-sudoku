@@ -184,3 +184,15 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 
 .btn-icon { font-size: 1.45em; line-height: 1; min-width: 2.4em; }
 [hidden] { display: none !important; }
+
+/* ---------- Knopffarben nach Funktion ---------- */
+.btn { font-weight: 600; }
+#btn-new   { background: #eef3fb; border-color: #9db8e3; color: #1a4d99; }
+#btn-start { background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
+#btn-pause { background: #fff6e0; border-color: #e5b84c; color: #7a5300; }
+#btn-pause.btn-primary { background: #1f8a4c; border-color: #1f8a4c; color: #fff; } /* Weiter */
+#btn-stop  { background: #1f5fbf; border-color: #1f5fbf; color: #fff; }
+#btn-abort { background: #fdecea; border-color: #e3a29c; color: #a3231a; }
+#btn-undo, #btn-redo { background: #f1f1f4; border-color: #c4c4cc; color: #333; }
+#btn-save  { background: #f3eefa; border-color: #bba6dc; color: #55308f; }
+.btn:hover:not(:disabled) { filter: brightness(.96); }
