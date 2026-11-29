@@ -181,3 +181,5 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   background: rgba(0, 0, 0, .78); color: #fff; font: 12px/1.4 ui-monospace, Consolas, monospace;
   padding: 6px 10px; border-radius: 6px; pointer-events: none; max-width: calc(100vw - 16px);
 }
+
+.btn-icon { font-size: 1.45em; line-height: 1; min-width: 2.4em; }

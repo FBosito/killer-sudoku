@@ -11,7 +11,7 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     sheet: $('sheet'), board: $('board'), ink: $('ink'), msg: $('board-msg'),
-    timer: $('timer'), start: $('btn-start'), pause: $('btn-pause'), stop: $('btn-stop'), abort: $('btn-abort'), newBtn: $('btn-new'), save: $('btn-save'),
+    timer: $('timer'), start: $('btn-start'), pause: $('btn-pause'), stop: $('btn-stop'), abort: $('btn-abort'), undo: $('btn-undo'), redo: $('btn-redo'), newBtn: $('btn-new'), save: $('btn-save'),
     bestCharts: $('best-charts'), bestTitle: $('best-title'), clearLog: $('btn-clear-log'), sessionTitle: $('session-title'), sessionRows: $('session-rows'), sessionSummary: $('session-summary'),
   };
 
@@ -19,6 +19,11 @@
   let level = readLevel();
   let game = null;        // { level, cages, solution }
   let strokes = [];       // Striche in Brett-Koordinaten 0..1
+  // Verlauf für Rückgängig/Wiederholen: frühere Fassungen der Strich-Liste.
+  // Striche selbst werden nie verändert, daher genügen Verweise (kein Kopieren).
+  let undoStack = [];
+  let redoStack = [];
+  const HISTORY_MAX = 500;
   let elapsed = 0;        // ms bis zum letzten Stop
   let running = false;
   let paused = false;     // Pause gedrückt (Spiel läuft weiter, Uhr steht)
@@ -246,6 +251,8 @@
     elapsed = 0;
     active = null;
     strokes = [];
+    undoStack = [];
+    redoStack = [];
     game = null;
     generating = true;
     shownTime = fmt(0);
@@ -278,7 +285,39 @@
     els.save.disabled = !game || generating;
     els.timer.classList.toggle('running', running);
     els.sheet.classList.toggle('locked', !canWrite());
+    updateHistoryButtons();
     for (const b of document.querySelectorAll('.level')) b.setAttribute('aria-checked', String(+b.dataset.level === level));
+  }
+
+  // Nur bei echter Änderung schreiben: DOM-Zugriffe während des Schreibens kosten Layout.
+  function updateHistoryButtons() {
+    const u = !canWrite() || !undoStack.length, r = !canWrite() || !redoStack.length;
+    if (els.undo.disabled !== u) els.undo.disabled = u;
+    if (els.redo.disabled !== r) els.redo.disabled = r;
+  }
+
+  /** Neue Fassung der Strich-Liste übernehmen und die alte im Verlauf merken. */
+  function commit(before) {
+    undoStack.push(before);
+    if (undoStack.length > HISTORY_MAX) undoStack.shift();
+    redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function undo() {
+    if (!canWrite() || active || !undoStack.length) return;
+    redoStack.push(strokes);
+    strokes = undoStack.pop();
+    redrawInk();
+    updateHistoryButtons();
+  }
+
+  function redo() {
+    if (!canWrite() || active || !redoStack.length) return;
+    undoStack.push(strokes);
+    strokes = redoStack.pop();
+    redrawInk();
+    updateHistoryButtons();
   }
 
   let msgTimer = 0;
@@ -398,7 +437,7 @@
     }
     try { els.ink.setPointerCapture(e.pointerId); } catch (err) { /* z. B. synthetische Events */ }
     const erasing = isEraser(e);
-    active = { id: e.pointerId, pts: [], erasing, drawn: 0 };
+    active = { id: e.pointerId, pts: [], erasing, drawn: 0, before: strokes };
     const p = samplePoint(e);
     active.pts.push(p);
     if (erasing) erase(p);
@@ -426,11 +465,13 @@
 
   function finishStroke() {
     if (!active) return;
+    const before = active.before;
     if (!active.erasing) {
       Ink.drawTail(ctx, active.pts, active.drawn, rect.width, ox, oy); // Rest sofort zeichnen
-      strokes.push(active.pts);
+      strokes = strokes.concat([active.pts]);
     }
     active = null;
+    if (strokes !== before) commit(before); // ein Strich bzw. ein Radiervorgang = ein Schritt
   }
 
   function onUp(e) {
@@ -478,6 +519,14 @@
   els.abort.addEventListener('click', abort);
   els.newBtn.addEventListener('click', newPuzzle);
   els.save.addEventListener('click', saveImage);
+  els.undo.addEventListener('click', undo);
+  els.redo.addEventListener('click', redo);
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+  });
   els.clearLog.addEventListener('click', clearSession);
   for (const b of document.querySelectorAll('.level')) {
     b.addEventListener('click', () => { level = +b.dataset.level; writeLevel(level); updateUI(); renderBest(); });
@@ -487,7 +536,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
   // Für Tests
-  window.KS.App = { session, get strokes() { return strokes; }, get game() { return game; }, get level() { return level; } };
+  window.KS.App = { session, get strokes() { return strokes; }, undo, redo, get game() { return game; }, get level() { return level; } };
 
   resizeInk();
   renderOverlay();

@@ -161,6 +161,22 @@ try {
   await synthPen(10, [[0.2, 0.5], [0.8, 0.5]], 3);
   check('Seitentaste löscht Strich', (await strokeCount()) === 3);
 
+  // Rückgängig / Wiederholen (Knöpfe und Strg+Z / Strg+Y)
+  {
+    const click = (id) => evaluate(`document.getElementById('${id}').click(); 1`);
+    const key = (k, shift = false) => evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', ctrlKey: true, shiftKey: ${shift}, bubbles: true })); 1`);
+    await click('btn-undo'); const c1 = await strokeCount();
+    await key('z'); const c2 = await strokeCount();
+    await click('btn-redo'); const c3 = await strokeCount();
+    await key('y'); const c4 = await strokeCount();
+    await click('btn-undo');
+    await pen(inCell(41, [[0.5, 0.2], [0.5, 0.8]])); // neuer Strich verwirft Wiederholen
+    const redoOff = await evaluate("document.getElementById('btn-redo').disabled");
+    check('Rückgängig/Wiederholen', [c1, c2, c3, c4].join() === '4,5,4,3' && redoOff && (await strokeCount()) === 5, `${[c1, c2, c3, c4]} redoOff=${redoOff}`);
+    await click('btn-undo'); await click('btn-redo'); await click('btn-undo');
+    await evaluate('KS.App.strokes.splice(3); 1');
+  }
+
   // Pause / Weiter
   await evaluate("document.getElementById('btn-pause').click()");
   const tP = await evaluate("document.getElementById('timer').textContent");

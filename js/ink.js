@@ -6,10 +6,10 @@
 
   const INK = {
     color: '#000',
-    width: 0.0022,       // Strichstärke bei mittlerem Druck, relativ zur Brettbreite
+    width: 0.0019,       // Strichstärke bei mittlerem Druck, relativ zur Brettbreite
     minFactor: 0.35,     // Breite bei ganz leichtem Druck (× width)
     maxFactor: 1.9,      // Breite bei vollem Druck (× width)
-    eraserRadius: 0.014, // Radiergummi-Radius relativ zur Brettbreite
+    eraserRadius: 0.006, // Radiergummi-Radius relativ zur Brettbreite
   };
 
   const curve = (p) => INK.minFactor + (INK.maxFactor - INK.minFactor) * Math.pow(p, 0.85);
