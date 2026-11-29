@@ -282,7 +282,7 @@
     els.pause.textContent = paused ? 'Weiter' : 'Pause';
     els.pause.classList.toggle('btn-primary', paused);
     els.stop.disabled = !running && !paused;
-    els.save.disabled = !game || generating;
+    els.save.disabled = !game || generating || !stopped; // nur nach Stop
     // Nicht verwendbare Knöpfe ausblenden statt nur ausgrauen
     for (const k of ['start', 'pause', 'stop', 'abort', 'save']) els[k].hidden = els[k].disabled;
     els.timer.classList.toggle('running', running);
@@ -493,7 +493,7 @@
 
   // ---------- Speichern ----------
   async function saveImage() {
-    if (!game || generating) return;
+    if (!game || generating || !stopped) return;
     finishStroke();
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
