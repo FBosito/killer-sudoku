@@ -283,6 +283,8 @@
     els.pause.classList.toggle('btn-primary', paused);
     els.stop.disabled = !running && !paused;
     els.save.disabled = !game || generating;
+    // Nicht verwendbare Knöpfe ausblenden statt nur ausgrauen
+    for (const k of ['start', 'pause', 'stop', 'abort', 'save']) els[k].hidden = els[k].disabled;
     els.timer.classList.toggle('running', running);
     els.sheet.classList.toggle('locked', !canWrite());
     updateHistoryButtons();
@@ -294,6 +296,9 @@
     const u = !canWrite() || !undoStack.length, r = !canWrite() || !redoStack.length;
     if (els.undo.disabled !== u) els.undo.disabled = u;
     if (els.redo.disabled !== r) els.redo.disabled = r;
+    // Während des Spiels sichtbar bleiben (nur ausgegraut), damit beim Schreiben nichts springt
+    const h = !canWrite();
+    if (els.undo.hidden !== h) { els.undo.hidden = h; els.redo.hidden = h; }
   }
 
   /** Neue Fassung der Strich-Liste übernehmen und die alte im Verlauf merken. */

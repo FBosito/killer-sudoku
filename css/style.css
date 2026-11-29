@@ -183,3 +183,4 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 }
 
 .btn-icon { font-size: 1.45em; line-height: 1; min-width: 2.4em; }
+[hidden] { display: none !important; }
