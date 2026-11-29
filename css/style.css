@@ -196,3 +196,18 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 #btn-undo, #btn-redo { background: #f1f1f4; border-color: #c4c4cc; color: #333; }
 #btn-save  { background: #f3eefa; border-color: #bba6dc; color: #55308f; }
 .btn:hover:not(:disabled) { filter: brightness(.96); }
+
+/* ---------- Hochformat: drei Blöcke, Rückgängig/Wiederholen in der Mitte ---------- */
+@media (orientation: portrait) {
+  .toolbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
+  .toolbar > .group:first-child { justify-self: start; }
+  .toolbar > .group.history { justify-self: center; }
+  .toolbar > .group:last-child { justify-self: end; grid-column: 3; }
+  .toolbar .group { flex-wrap: nowrap; }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .toolbar .btn { padding: 8px 11px; }
+  .toolbar .level { min-width: 42px; padding: 8px 10px; }
+  .toolbar .group { gap: 6px; }
+  .toolbar .timer { font-size: 1.35rem; }
+}

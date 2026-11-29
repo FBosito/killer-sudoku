@@ -298,7 +298,8 @@
     if (els.redo.disabled !== r) els.redo.disabled = r;
     // Während des Spiels sichtbar bleiben (nur ausgegraut), damit beim Schreiben nichts springt
     const h = !canWrite();
-    if (els.undo.hidden !== h) { els.undo.hidden = h; els.redo.hidden = h; }
+    const grp = els.undo.parentNode;
+    if (grp.hidden !== h) grp.hidden = h;
   }
 
   /** Neue Fassung der Strich-Liste übernehmen und die alte im Verlauf merken. */
